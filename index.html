@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveEase | Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Fullscreen Automotive Backdrop Blur Overlay */
+        .auth-screen-wrapper {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.8)), 
+                        url('https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            display: flex; justify-content: center; align-items: center; z-index: 9999;
+        }
+
+        /* Glassmorphic Auth Panel Component */
+        .login-clean-card {
+            background: rgba(30, 41, 59, 0.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1); padding: 3rem; width: 100%; max-width: 420px;
+            border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); color: #ffffff;
+        }
+        .login-clean-card h2 { color: #ffffff; font-size: 1.8rem; margin-bottom: 0.5rem; text-align: center; }
+        .login-clean-card p { color: #94a3b8; font-size: 0.95rem; text-align: center; margin-bottom: 2rem; }
+        .login-clean-card label { color: #cbd5e1; font-weight: 500; display: block; margin-bottom: 0.5rem; }
+        .login-clean-card input {
+            background: rgba(15, 23, 42, 0.6); border: 1px solid #475569; color: #ffffff;
+            width: 100%; padding: 0.85rem; border-radius: 8px; font-size: 1rem; margin-bottom: 1.25rem;
+        }
+        .login-next-btn {
+            background: #2563eb; color: white; width: 100%; padding: 0.85rem; border: none;
+            border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s;
+        }
+        .login-next-btn:hover { background: #1d4ed8; }
+        .auth-toggle-text { text-align: center; margin-top: 1rem; font-size: 0.9rem; color: #94a3b8; }
+        .auth-toggle-text span { color: #60a5fa; cursor: pointer; font-weight: 600; }
+
+        /* Payment Selector Component Grid */
+        .payment-methods-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+        .pay-option {
+            background: #f1f5f9; border: 2px solid #cbd5e1; padding: 1rem 0.5rem; border-radius: 8px;
+            cursor: pointer; text-align: center; font-weight: 600; font-size: 0.85rem; transition: 0.2s;
+            color: #334155;
+        }
+        .pay-option.selected { border-color: #16a34a; background: #dcfce7; color: #15803d; }
+        
+        /* Structural Multi-View Swappers */
+        .app-panel-view { display: none; }
+        .app-panel-view.active-panel { display: block; }
+
+        /* Summary Analytics Panel Badges */
+        .user-stats-grid { display: flex; gap: 1.5rem; margin-top: 2rem; }
+        .user-stat-card {
+            background: white; border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 12px;
+            flex: 1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); text-align: center;
+        }
+        .user-stat-card h3 { font-size: 0.9rem; color: #64748b; margin-bottom: 0.5rem; }
+        .user-stat-card p { font-size: 2rem; font-weight: bold; color: #1e293b; }
+
+        /* Time Block Splitter Alignment Utility */
+        .time-split-group { display: flex; gap: 0.5rem; }
+
+        /* Dynamic Cart Element Containers */
+        .cart-wrapper-box {
+            background: #f8fafc; border: 2px dashed #cbd5e1; padding: 1.25rem;
+            border-radius: 8px; margin-bottom: 1.5rem;
+        }
+        .cart-item-chip {
+            display: inline-flex; align-items: center; gap: 0.75rem; background: #e2e8f0;
+            color: #1e293b; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem;
+            font-weight: 600; margin-right: 0.5rem; margin-bottom: 0.5rem;
+        }
+        .cart-remove-x { color: #dc2626; cursor: pointer; font-weight: bold; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <div id="login-gateway-portal" class="auth-screen-wrapper">
+        <div class="login-clean-card">
+            <h2 id="authCardTitle">DriveEase Portal</h2>
+            <p id="authCardSubtitle">Sign in with your email and password</p>
+            
+            <form id="loginForm">
+                <div class="form-group" id="regNameGroup" style="display: none;">
+                    <label for="loginName">Full Name</label>
+                    <input type="text" id="loginName" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                <div id="login-error-message" class="error-msg" style="margin-bottom: 1rem;"></div>
+                <button type="submit" id="authSubmitBtn" class="login-next-btn">Login</button>
+                
+                <p class="auth-toggle-text" style="margin-top: 1rem; margin-bottom: 0.2rem; font-size: 0.85rem;">
+                    Forgot your keys? <span onclick="handleForgotPassword()" style="text-decoration: underline;">Reset Password</span>
+                </p>
+                
+                <p class="auth-toggle-text" id="authToggleContainer">
+                    New user? <span onclick="toggleAuthMode(true)">Create an account</span>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <div id="mainApplicationWorkspace" style="display: none;" class="sidebar-layout-container">
+        
+        <aside class="side-nav-panel">
+            <div>
+                <div class="logo-area">DriveEase Garage</div>
+                <div id="welcomeUser" class="user-badge-display"></div>
+                <ul class="panel-links-stack">
+                    <li><button class="nav-tab-btn active" onclick="switchTab('home-panel', this)">Home / Dashboard</button></li>
+                    <li><button class="nav-tab-btn" onclick="switchTab('fleet-panel', this)">Browse Fleet</button></li>
+                    <li><button class="nav-tab-btn" onclick="switchTab('journey-panel', this)">Previous Journeys / Expenses</button></li>
+                </ul>
+            </div>
+            <button class="logout-panel-btn" onclick="handleLogout()">Sign Out Account</button>
+        </aside>
+
+        <main class="main-content-canvas">
+            <div id="home-panel" class="app-panel-view active-panel">
+                <header class="hero-banner-node">
+                    <div class="hero-text-wrapper">
+                        <h1>Premium Rentals Made Simple</h1>
+                        <p style="margin-bottom: 1.5rem;">Secure your high-performance rental vehicle completely online.</p>
+                        <button class="cta-btn" onclick="document.querySelector('[onclick*=\'fleet-panel\']').click()">Explore Live Fleet ↓</button>
+                    </div>
+                </header>
+
+                <h2 style="text-align: left; margin-top: 3rem; margin-bottom: 1rem;">Your Account Overview</h2>
+                <div class="user-stats-grid">
+                    <div class="user-stat-card">
+                        <h3>Total Trips Booked</h3>
+                        <p id="userTripsCount">0</p>
+                    </div>
+                    <div class="user-stat-card">
+                        <h3>Total Expenses Spent</h3>
+                        <p id="userExpensesCount" style="color: #16a34a;">₹0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fleet-panel" class="app-panel-view">
+                <section id="vehicles" class="vehicles-section" style="padding-top: 2rem;">
+                    <h2 style="text-align: left; margin-bottom: 0.5rem;">Select Your Rides</h2>
+                    <p style="color:#64748b; margin-bottom: 1.5rem;">You can click more than one vehicle card below to build a multi-car booking group stack.</p>
+                    <div class="vehicle-grid">
+                        <div class="car-card" onclick="addVehicleToCart('Maruti Swift', 1500)">
+                            <div class="car-badge">₹1500/day</div>
+                            <h3>Maruti Swift</h3><p>👥 5 Seats | Hatchback</p><button class="book-now-btn">Add to Booking</button>
+                        </div>
+                        <div class="car-card" onclick="addVehicleToCart('Toyota Innova', 3000)">
+                            <div class="car-badge">₹3000/day</div>
+                            <h3>Toyota Innova Crysta</h3><p>👥 7 Seats | Premium MUV</p><button class="book-now-btn">Add to Booking</button>
+                        </div>
+                        <div class="car-card" onclick="addVehicleToCart('Toyota Fortuner', 5000)">
+                            <div class="car-badge">₹5000/day</div>
+                            <h3>Toyota Fortuner</h3><p>👥 7 Seats | Luxury SUV</p><button class="book-now-btn">Add to Booking</button>
+                        </div>
+                        <div class="car-card" onclick="addVehicleToCart('Honda City', 2200)">
+                            <div class="car-badge">₹2200/day</div>
+                            <h3>Honda City VTEC</h3><p>👥 5 Seats | Sedan</p><button class="book-now-btn">Add to Booking</button>
+                        </div>
+                        <div class="car-card" onclick="addVehicleToCart('Mahindra Thar', 3500)">
+                            <div class="car-badge">₹3500/day</div>
+                            <h3>Mahindra Thar 4x4</h3><p>👥 4 Seats | Adventure SUV</p><button class="book-now-btn">Add to Booking</button>
+                        </div>
+                        <div class="car-card" onclick="addVehicleToCart('Royal Enfield 350', 1200)">
+                            <div class="car-badge">₹1200/day</div>
+                            <h3>Royal Enfield Classic 350</h3><p>🏍️ 2 Seats | Cruiser Bike</p><button class="book-now-btn">Add to Booking</button>
+                        </div>
+                        <div class="car-card" onclick="addVehicleToCart('KTM Duke 390', 1800)">
+                            <div class="car-badge">₹1800/day</div>
+                            <h3>KTM Duke 390</h3><p>🏍️ 2 Seats | Street Bike</p><button class="book-now-btn">Add to Booking</button>
+                        </div>
+                        <div class="car-card" onclick="addVehicleToCart('BMW 3 Series', 9500)">
+                            <div class="car-badge">₹9500/day</div>
+                            <h3>BMW 3 Series M-Sport</h3><p>👥 5 Seats | Luxury Sport</p><button class="book-now-btn">Add to Booking</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="booking-form-section" class="booking-section" style="margin-top: 3rem;">
+                    <h2>Complete Fleet Checkout</h2>
+                    <form id="bookingForm" class="booking-form">
+                        
+                        <div class="form-group">
+                            <label style="color: #2563eb; font-weight: bold;">Your Selected Vehicles Stack</label>
+                            <div class="cart-wrapper-box" id="cartContainerBox">
+                                <span style="color: #94a3b8; font-weight: 500;">No rides added yet. Click one or more cards above to pick your vehicles.</span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Your Name</label>
+                                <input type="text" id="customerName" readonly style="background-color: #f1f5f9;">
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="text" id="customerContactInfo" readonly style="background-color: #f1f5f9;">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pickupLocation">Pickup Location</label>
+                                <select id="pickupLocation" required>
+                                    <option value="" disabled selected>Select Pickup City</option>
+                                    <option value="Hyderabad">Hyderabad</option>
+                                    <option value="Vijayawada">Vijayawada</option>
+                                    <option value="Tirupati">Tirupati</option>
+                                    <option value="Kurnool">Kurnool</option>
+                                    <option value="Kadapa">Kadapa</option>
+                                    <option value="Nizamabad">Nizamabad</option>
+                                    <option value="Secunderabad">Secunderabad</option>
+                                    <option value="Kachiguda">Kachiguda</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="dropLocation">Drop Location</label>
+                                <select id="dropLocation" required>
+                                    <option value="" disabled selected>Select Drop City</option>
+                                    <option value="Hyderabad">Hyderabad</option>
+                                    <option value="Vijayawada">Vijayawada</option>
+                                    <option value="Tirupati">Tirupati</option>
+                                    <option value="Kurnool">Kurnool</option>
+                                    <option value="Kadapa">Kadapa</option>
+                                    <option value="Nizamabad">Nizamabad</option>
+                                    <option value="Secunderabad">Secunderabad</option>
+                                    <option value="Kachiguda">Kachiguda</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Pickup Date</label>
+                                <input type="date" id="pickupDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Pickup Time</label>
+                                <div class="time-split-group">
+                                    <input type="time" id="pickupTime" required style="flex: 2;">
+                                    <select id="pickupTimePeriod" required style="flex: 1;">
+                                        <option value="AM">AM</option>
+                                        <option value="PM">PM</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Return Date</label>
+                                <input type="date" id="returnDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Return Time</label>
+                                <div class="time-split-group">
+                                    <input type="time" id="returnTime" required style="flex: 2;">
+                                    <select id="returnTimePeriod" required style="flex: 1;">
+                                        <option value="AM">AM</option>
+                                        <option value="PM">PM</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin: 1.5rem 0; border-top: 1px dashed #cbd5e1; padding-top: 1.5rem;">
+                            <label style="font-weight: bold; font-size: 1.1rem; color: #1e293b;">Select Payment Option</label>
+                            <div class="payment-methods-grid">
+                                <div class="pay-option selected" id="opt-upi" onclick="selectPaymentMethod('UPI / QR Code')">UPI / QR</div>
+                                <div class="pay-option" id="opt-card" onclick="selectPaymentMethod('Credit/Debit Card')">Card</div>
+                                <div class="pay-option" id="opt-cash" onclick="selectPaymentMethod('Pay at Counter')">Pay at Pickup</div>
+                            </div>
+                            <input type="hidden" id="selectedPaymentOption" value="UPI / QR Code">
+
+                            <div id="upiScannerPanel" style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1.5rem; border-radius: 8px; text-align: center; margin-top: 1rem; display: block;">
+                                <p style="color: #166534; font-weight: 600; margin-bottom: 0.75rem; font-size: 0.95rem;">📱 Scan QR Code via PhonePe, GPay, or Paytm</p>
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=driveease@axis%26pn=DriveEase%20Rentals" 
+                                     alt="UPI QR Code Scanner" 
+                                     style="border: 4px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-radius: 4px; margin-bottom: 0.75rem;">
+                                <div style="font-size: 0.85rem; color: #16a34a; font-weight: bold; font-family: monospace;">
+                                    UPI ID: driveease@axis
+                                </div>
+                                <small style="display: block; color: #64748b; margin-top: 0.25rem;">The system will automatically verify your reference sequence after checkout.</small>
+                            </div>
+                        </div>
+
+                        <div id="error-message" class="error-msg"></div>
+                        <button type="submit" class="submit-btn" style="width: 100%;">Confirm All & Pay Together</button>
+                    </form>
+                </section>
+            </div>
+
+            <div id="journey-panel" class="app-panel-view" style="padding-top: 2rem;">
+                <h2>Previous Journeys & Expenses</h2>
+                <p style="color: #64748b; margin-bottom: 2rem;">View verified real-time receipts, expense breakdowns, and cancel upcoming reservations.</p>
+                <div id="userJourneyListContainer" class="journey-history-stack"></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="managerDashboardWorkspace" style="display: none;" class="sidebar-layout-container admin-bg-node">
+        <aside class="side-nav-panel admin-panel-sidebar">
+            <div>
+                <div class="logo-area">DriveEase HQ</div>
+                <div class="user-badge-display" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border-color: rgba(16, 185, 129, 0.3);">
+                    📟 Access: HQ Admin
+                </div>
+                <ul class="panel-links-stack">
+                    <li><button class="nav-tab-btn active" style="text-align: left;">Operational Hub</button></li>
+                </ul>
+            </div>
+            <button class="logout-panel-btn" onclick="handleLogout()">Lock Dashboard</button>
+        </aside>
+
+        <main class="main-content-canvas" style="background-color: #0f172a; color: #fff;">
+            <div class="admin-container" style="padding: 2rem 0;">
+                <h2>Real-time Fleet Revenue Metrics</h2>
+                
+                <section class="dashboard-metrics" style="margin-bottom: 2.5rem;">
+                    <div class="metric-card">
+                        <h3>Total Vehicles & Bikes Booked</h3>
+                        <p id="totalBookingsCount">0</p>
+                    </div>
+                    <div class="metric-card gross-revenue">
+                        <h3>Total Aggregated Revenue Collected</h3>
+                        <p id="totalGrossRevenue">₹0</p>
+                    </div>
+                </section>
+
+                <section class="table-section">
+                    <h2 style="color: white; font-size: 1.3rem; margin-bottom: 1rem;">Global Live Reservation Ledger</h2>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Customer Info</th>
+                                    <th>Vehicle</th>
+                                    <th>Route</th>
+                                    <th>Timeline Window</th>
+                                    <th>Amount Settled</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="summaryModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div class="success-icon">✔</div>
+            <h2>Fleet Booking Confirmed!</h2>
+            <hr>
+            <div class="summary-details">
+                <p><strong>Customer:</strong> <span id="summaryName"></span></p>
+                <p><strong>Rides Processed:</strong> <span id="summaryCar" style="color: #2563eb; font-weight: bold;"></span></p>
+                <p><strong>Route Track:</strong> <span id="summaryRoute"></span></p>
+                <p><strong>Duration Window:</strong> <span id="summaryDates"></span></p>
+                <p><strong>Settlement Mode:</strong> <span id="summaryPayment" style="color:#16a34a; font-weight:bold;"></span></p>
+                <h3><strong>Total Paid:</strong> <span id="summaryCost"></span></h3>
+            </div>
+            <button onclick="closeModal()" class="cta-btn" style="width: 100%;">Awesome, Thank You!</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

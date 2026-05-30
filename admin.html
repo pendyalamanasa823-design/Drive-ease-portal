@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveEase Admin | Management Console</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Admin Gate Authorization Overlay Screen Grid */
+        .admin-lock-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.95)),
+                        url('https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 99999;
+        }
+        .admin-gate-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 3rem; width: 100%; max-width: 440px;
+            border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.1); color: white;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .admin-gate-card input {
+            width: 100%; padding: 0.85rem; margin-bottom: 1.25rem;
+            border-radius: 8px; border: 1px solid #475569; background: rgba(15, 23, 42, 0.6); color: white;
+            font-size: 1rem; transition: border-color 0.2s;
+        }
+        .admin-gate-card input:focus {
+            outline: none; border-color: #3b82f6;
+        }
+        .admin-gate-card label { display: block; margin-bottom: 0.5rem; color: #cbd5e1; font-weight: 500; }
+        .admin-badge-indicator {
+            background: #2563eb; color: white; padding: 0.25rem 0.5rem;
+            font-size: 0.75rem; border-radius: 4px; font-weight: bold; text-transform: uppercase;
+        }
+        .admin-submit-btn {
+            background: #2563eb; color: white; width: 100%; padding: 0.85rem;
+            border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: background 0.2s; margin-top: 0.5rem;
+        }
+        .admin-submit-btn:hover { background: #1d4ed8; }
+        .admin-toggle-text { text-align: center; margin-top: 1.25rem; font-size: 0.85rem; color: #94a3b8; }
+        .admin-toggle-text span { color: #60a5fa; cursor: pointer; font-weight: 600; }
+    </style>
+</head>
+<body class="admin-body">
+
+    <div id="adminAuthGate" class="admin-lock-screen">
+        <div class="admin-gate-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <h2 id="adminCardTitle" style="color: white; font-size: 1.6rem; margin: 0;">Staff Terminal</h2>
+                <span class="admin-badge-indicator">HQ Portal</span>
+            </div>
+            <p id="adminCardSubtitle" style="color: #94a3b8; font-size: 0.95rem; margin-bottom: 2rem;">Sign in with your administrator email account.</p>
+            
+            <form id="adminLoginForm">
+                <div class="form-group" id="adminRegNameGroup" style="display: none;">
+                    <label for="adminNameField">Staff Member Name</label>
+                    <input type="text" id="adminNameField" placeholder="Enter your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="adminEmailField">Corporate Email ID</label>
+                    <input type="email" id="adminEmailField" placeholder="name@driveease.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="adminPasswordField">Security Password</label>
+                    <input type="password" id="adminPasswordField" placeholder="Enter security token password" required>
+                </div>
+                
+                <div id="admin-gate-error" class="error-msg" style="margin-bottom: 1rem; font-size: 0.9rem;"></div>
+                <button type="submit" id="adminAuthSubmitBtn" class="admin-submit-btn">Verify Operations Key →</button>
+            </form>
+            
+            <p class="admin-toggle-text" id="adminToggleContainer">
+                Authorized staff? <span onclick="toggleAdminAuthMode(true)">Add team profile</span>
+            </p>
+            
+            <div style="text-align: center; margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 0.85rem;">← Exit to Customer Storefront</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPanelWorkspace" style="display: none;">
+        <nav class="navbar admin-nav">
+            <div class="logo">DriveEase <span style="font-size: 0.9rem; color: #94a3b8; font-weight: normal; margin-left: 0.5rem;">| Operations Hub</span></div>
+            <div style="display: flex; align-items: center; gap: 1.5rem;">
+                <span id="activeAdminDisplay" style="color: #60a5fa; font-weight: bold; font-size: 0.95rem;"></span>
+                <button onclick="handleAdminLogout()" class="delete-btn" style="padding: 0.4rem 0.8rem;">Lock Terminal</button>
+            </div>
+        </nav>
+
+        <main class="admin-container">
+            <section class="dashboard-metrics">
+                <div class="metric-card">
+                    <h3>Total Bookings Processed</h3>
+                    <p id="totalBookingsCount">0</p>
+                </div>
+                <div class="metric-card gross-revenue">
+                    <h3>Gross Revenue Earned</h3>
+                    <p id="totalGrossRevenue">₹0</p>
+                </div>
+            </section>
+
+            <section class="controls-section">
+                <input type="text" id="searchAdmin" placeholder="Search by Customer Name..." onkeyup="filterBookings()">
+                <select id="filterVehicleAdmin" onchange="filterBookings()">
+                    <option value="All">All Fleet Models</option>
+                    <option value="Maruti Swift">Maruti Swift</option>
+                    <option value="Toyota Innova">Toyota Innova</option>
+                    <option value="Toyota Fortuner">Toyota Fortuner</option>
+                    <option value="Honda City">Honda City VTEC</option>
+                    <option value="Mahindra Thar">Mahindra Thar 4x4</option>
+                    <option value="Royal Enfield 350">Royal Enfield Classic 350</option>
+                    <option value="KTM Duke 390">KTM Duke 390</option>
+                    <option value="BMW 3 Series">BMW 3 Series M-Sport</option>
+                </select>
+            </section>
+
+            <section class="table-section">
+                <h2>Active Rental Transactions Ledger</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer Profile</th>
+                                <th>Vehicle Allocation</th>
+                                <th>Route Segment</th>
+                                <th>Execution Window</th>
+                                <th>Total Billable Fare</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
